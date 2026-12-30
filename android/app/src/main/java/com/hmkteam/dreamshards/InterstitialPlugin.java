@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.Window;
+import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -114,11 +115,11 @@ public class InterstitialPlugin extends Plugin implements MaxAdListener {
         title.setText("Тестовая реклама");
         title.setTextSize(24);
         title.setTextColor(0xffe6d5ff);
-        content.addView(title);
+        content.addView(title, WRAP_CONTENT, WRAP_CONTENT);
         Button resume = new Button(dialog.getContext());
         resume.setText("Продолжить");
         resume.setOnClickListener(view -> dialog.dismiss());
-        content.addView(resume);
+        content.addView(resume, WRAP_CONTENT, WRAP_CONTENT);
         dialog.setContentView(content);
         dialog.setOnDismissListener(ignored -> {
             preview = null;
