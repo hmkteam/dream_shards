@@ -1713,9 +1713,12 @@ function drawIntroScreen() {
 }
 
 // --- Loop ---
-function loop() {
-  update();
-  draw();
+function loop(now) {
+  if (!Interstitial.paused && !document.hidden) {
+    update();
+    draw();
+  }
+  Interstitial.tick(now);
   requestAnimationFrame(loop);
 }
 

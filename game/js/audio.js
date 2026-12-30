@@ -1,5 +1,6 @@
 const SoundFX = (() => {
   let ctx = null;
+  let adPaused = false;
   let masterBus, sfxBus, bgmBus, cutsceneBus;
 
   // ===== bgm state =====
@@ -20,6 +21,7 @@ const SoundFX = (() => {
   let stingerTimeout = null;
 
   function getCtx() {
+    if (adPaused) return null;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -294,7 +296,7 @@ const SoundFX = (() => {
     // Floating pentatonic harmonics drift in at random
     const penta = [440, 523.25, 659.25, 880, 1046.5];
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime, freq = penta[Math.floor(Math.random() * penta.length)];
       const dur = 2.5 + Math.random() * 2;
       const o = ac.createOscillator(); o.type = 'sine';
@@ -309,7 +311,7 @@ const SoundFX = (() => {
 
     // Glitch clicks — broken dream texture
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'triangle';
       o.frequency.value = 1100 + Math.random() * 900;
@@ -340,7 +342,7 @@ const SoundFX = (() => {
 
     // Soft heartbeat — lighter amplitude
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       [[0, 0.22], [0.15, 0.14]].forEach(([d, amp]) => {
         const tt = t + d;
@@ -359,7 +361,7 @@ const SoundFX = (() => {
     const motif = [220, 196.00, 174.61, 164.81, 174.61, 196.00, 220, 246.94];
     let mi = 0;
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'triangle';
       o.frequency.value = motif[mi++ % motif.length];
@@ -397,7 +399,7 @@ const SoundFX = (() => {
 
     // Descending swoops — the falling sensation
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime, f0 = 360 + Math.random() * 240;
       const o = ac.createOscillator(); o.type = 'triangle';
       o.frequency.setValueAtTime(f0, t);
@@ -411,7 +413,7 @@ const SoundFX = (() => {
 
     // Ascending counter-swoops — gravity-flip sensation
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'sine';
       o.frequency.setValueAtTime(92, t);
@@ -443,7 +445,7 @@ const SoundFX = (() => {
     const arp = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 523.25, 493.88];
     let ai = 0;
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'sine';
       o.frequency.value = arp[ai++ % arp.length];
@@ -474,7 +476,7 @@ const SoundFX = (() => {
 
     // Whale-like long pitch glides
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const base = [146.83, 174.61, 220, 293.66][Math.floor(Math.random() * 4)];
       const o = ac.createOscillator(); o.type = 'sine';
@@ -492,7 +494,7 @@ const SoundFX = (() => {
     const bubbles = [293.66, 349.23, 440, 587.33, 440, 349.23, 293.66, 220];
     let bi = 0;
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'sine';
       o.frequency.value = bubbles[bi++ % bubbles.length];
@@ -523,7 +525,7 @@ const SoundFX = (() => {
     const space = [174.61, 196.00, 220.00, 261.63, 220.00, 246.94, 196.00, 174.61];
     let si = 0;
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime, freq = space[si++ % space.length];
       const o = ac.createOscillator(); o.type = 'triangle';
       o.frequency.setValueAtTime(freq, t);
@@ -537,7 +539,7 @@ const SoundFX = (() => {
 
     // Deep F1 pulse — gravity shift pulse
     bgmTimers.push(setInterval(() => {
-      if (!bgmGain) return;
+      if (adPaused || !bgmGain) return;
       const t = ac.currentTime;
       const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 43.65;
       const g = ac.createGain(); g.gain.value = 0;
@@ -727,6 +729,12 @@ const SoundFX = (() => {
   function stopIntroMusic()  { stopCutsceneMusic();  }
 
   return {
+    setAdPaused(value) {
+      adPaused = value;
+      if (!ctx) return;
+      const change = value ? ctx.suspend() : ctx.resume();
+      change.catch(error => console.warn('Audio state change failed', error));
+    },
     // SFX
     jump, doubleJump, land, die, checkpoint, collectShard,
     portalActive, portalEnter, gravityFlip, springBoing, batFlap, parrotLaugh,

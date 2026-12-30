@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
         // invert it (MIUI auto-inverted the WebView otherwise).
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 
+        registerPlugin(InterstitialPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Edge-to-edge is mandatory at targetSdk 36; the WebView paints under

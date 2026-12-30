@@ -73,9 +73,10 @@ const Touch = (() => {
     }
   }
 
-  const playing = () => typeof state !== 'undefined' && typeof State !== 'undefined' && state === State.PLAYING;
+  const playing = () => !Interstitial.paused && typeof state !== 'undefined' && typeof State !== 'undefined' && state === State.PLAYING;
 
   window.addEventListener('pointerdown', e => {
+    if (Interstitial.paused) return;
     if (e.pointerType === 'mouse' && !IS_TOUCH) return;
     const btn = playing() ? buttonAt(e.clientX, e.clientY) : null;
     if (btn) { e.preventDefault(); hold(e.pointerId, btn); return; }

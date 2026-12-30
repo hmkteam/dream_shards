@@ -27,6 +27,12 @@
 
         </activity>
 
+        <!-- Inherit the game orientation in both MAX fullscreen modes. -->
+        <activity android:name="com.applovin.adview.AppLovinFullscreenActivity"
+            android:screenOrientation="behind" />
+        <activity android:name="com.applovin.adview.AppLovinFullscreenImmersiveActivity"
+            android:screenOrientation="behind" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
